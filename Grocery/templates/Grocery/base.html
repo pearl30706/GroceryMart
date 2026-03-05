@@ -1,0 +1,172 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}GroceryMart{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+    <!-- 🔥 Navbar -->
+    <nav class="navbar">
+        <div class="logo">🛒 GroceryMart</div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="{% url 'shop' %}">Shop</a></li>
+            <li><a href="{% url 'categories' %}">Categories</a></li>
+            <li><a href="{% url 'offers' %}">Offers</a></li>
+            <li><a href="#">Contact</a></li>
+        </ul>
+        <div class="nav-btn">
+            <a href="#" class="login-btn">Login</a>
+        </div>
+    </nav>
+
+    {% block content %}
+    {% endblock %}
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            /* ===== Scroll Reveal ===== */
+            const revealCards = document.querySelectorAll('.card');
+
+            if (revealCards.length > 0) {
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('show');
+                        }
+                    });
+                });
+
+                revealCards.forEach(card => observer.observe(card));
+            }
+
+            /* ===== Mouse Glow ===== */
+            const glow = document.querySelector('.cursor-glow');
+
+            if (glow) {
+                document.addEventListener('mousemove', e => {
+                    glow.style.left = e.pageX + 'px';
+                    glow.style.top = e.pageY + 'px';
+                });
+            }
+
+            /* ===== 3D Tilt Cards ===== */
+            const tiltCards = document.querySelectorAll('.card');
+
+            tiltCards.forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateX = -(y - centerY) / 15;
+                    const rotateY = (x - centerX) / 15;
+
+                    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = "rotateX(0) rotateY(0)";
+                });
+            });
+
+        });
+        document.addEventListener("DOMContentLoaded", function () {
+
+            let cartCount = 0;
+            const cartDisplay = document.getElementById("cart-count");
+            const buttons = document.querySelectorAll(".cart-btn");
+            const toast = document.getElementById("toast");
+
+            buttons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    cartCount++;
+                    cartDisplay.textContent = cartCount;
+
+                    toast.classList.add("show");
+                    setTimeout(() => toast.classList.remove("show"), 1500);
+                });
+            });
+
+            /* FILTER */
+            const filterBtns = document.querySelectorAll(".filter-btn");
+            const products = document.querySelectorAll(".product-card");
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelector(".active").classList.remove("active");
+                    btn.classList.add("active");
+
+                    const filter = btn.dataset.filter;
+
+                    products.forEach(product => {
+                        if (filter === "all" || product.dataset.category === filter) {
+                            product.style.display = "block";
+                        } else {
+                            product.style.display = "none";
+                        }
+                    });
+                });
+            });
+
+            /* SEARCH */
+            const searchInput = document.getElementById("searchInput");
+
+            if (searchInput) {
+                searchInput.addEventListener("keyup", () => {
+                    const value = searchInput.value.toLowerCase();
+
+                    products.forEach(product => {
+                        const name = product.querySelector("h3").textContent.toLowerCase();
+                        product.style.display = name.includes(value) ? "block" : "none";
+                    });
+                });
+            }
+
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            let time = 3600;
+
+            const countdownEl = document.getElementById("countdown");
+
+            if (countdownEl) {
+                setInterval(() => {
+                    let hours = Math.floor(time / 3600);
+                    let minutes = Math.floor((time % 3600) / 60);
+                    let seconds = time % 60;
+
+                    countdownEl.textContent =
+                        String(hours).padStart(2, '0') + " : " +
+                        String(minutes).padStart(2, '0') + " : " +
+                        String(seconds).padStart(2, '0');
+
+                    if (time > 0) time--;
+
+                }, 1000);
+            }
+
+        });
+    </script>
+
+</body>
+
+</html>
